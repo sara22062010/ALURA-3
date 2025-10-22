@@ -1,0 +1,90 @@
+bem-estar-analise/
+├── README.md
+├── requirements.txt
+├── data/
+│   └── bem_estar.csv
+├── src/
+│   ├── carregar_dados.py
+│   ├── preparar_dados.py
+│   ├── gerar_grafico.py
+├── main.py
+└── images/
+    └── grafico_bem_estar.png
+# 🌍 Análise de Indicadores de Bem-Estar
+
+Este projeto analisa indicadores de bem-estar em diferentes países, incluindo Felicidade, Expectativa de Vida, Apoio Social e Liberdade. Utiliza Python com Pandas, Matplotlib e Seaborn para visualização.
+
+## 📦 Requisitos
+- Python 3.8+
+- Pandas
+- Matplotlib
+- Seaborn
+
+## ▶️ Como executar
+1. Instale as dependências: `pip install -r requirements.txt`
+2. Execute: `python main.py`
+
+## 📁 Estrutura
+- `data/`: contém o dataset.
+- `src/`: módulos de análise e visualização.
+- `images/`: gráficos gerados.
+pandas
+matplotlib
+seaborn
+País,Felicidade,Expectativa_de_Vida,Apoio_Social,Liberdade
+Noruega,7.5,82.3,0.92,0.78
+Canadá,7.2,81.7,0.89,0.75
+Brasil,6.3,75.5,0.81,0.65
+Japão,6.8,84.2,0.85,0.62
+Índia,5.5,69.4,0.72,0.60
+import pandas as pd
+
+def carregar_dados(caminho):
+    try:
+        df = pd.read_csv(caminho)
+        return df
+    except Exception as e:
+        print(f"Erro ao carregar dados: {e}")
+        return None
+def preparar_dados(df):
+    indicadores = ['Felicidade', 'Expectativa_de_Vida', 'Apoio_Social', 'Liberdade']
+    df_melted = df.melt(id_vars='País', value_vars=indicadores, var_name='Indicador', value_name='Valor')
+    return df_melted
+import matplotlib.pyplot as plt
+import seaborn as sns
+import os
+
+def gerar_grafico(df_melted, caminho_saida):
+    plt.figure(figsize=(12, 6))
+    sns.barplot(data=df_melted, x='País', y='Valor', hue='Indicador')
+    plt.title('Indicadores de Bem-Estar por País')
+    plt.ylabel('Valor')
+    plt.xlabel('País')
+    plt.legend(title='Indicador')
+    plt.tight_layout()
+
+    if not os.path.exists(os.path.dirname(caminho_saida)):
+        os.makedirs(os.path.dirname(caminho_saida))
+    plt.savefig(caminho_saida)
+    plt.close()
+from src.carregar_dados import carregar_dados
+from src.preparar_dados import preparar_dados
+from src.gerar_grafico import gerar_grafico
+
+def main():
+    print("🔍 Carregando dados...")
+    df = carregar_dados('data/bem_estar.csv')
+    if df is None:
+        return
+
+    print("🔧 Preparando dados...")
+    df_melted = preparar_dados(df)
+
+    print("📈 Gerando gráfico...")
+    gerar_grafico(df_melted, 'images/grafico_bem_estar.png')
+
+    print("✅ Projeto concluído. Gráfico salvo em 'images/grafico_bem_estar.png'.")
+
+if __name__ == "__main__":
+    main()
+
